@@ -1,0 +1,142 @@
+// regulAI - Reglas de ofuscación de datos personales (PII)
+// Origen: migraciones 0031/0032 de Regulai/platform.
+// meta: action = "obfuscate" y token = formato del sustituto ({n} = contador).
+
+rule Email {
+    meta:
+        description = "Detect and obfuscate email addresses"
+        severity = "medium"
+        action = "obfuscate"
+        token = "[EMAIL_{n}]"
+        category = "pii"
+    strings:
+        $email = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/
+    condition:
+        $email
+}
+
+rule Phone_ES {
+    meta:
+        description = "Detect Spanish phone numbers"
+        severity = "medium"
+        action = "obfuscate"
+        token = "[PHONE_{n}]"
+        category = "pii"
+    strings:
+        $phone1 = /(\+34)?[ -]?[6789]\d{2}[ -]?\d{3}[ -]?\d{3}/
+        $phone2 = /[6789]\d{8}/
+    condition:
+        any of them
+}
+
+rule DNI_NIE {
+    meta:
+        description = "Detect Spanish DNI/NIE numbers"
+        severity = "high"
+        action = "obfuscate"
+        token = "[DNI_{n}]"
+        category = "pii"
+    strings:
+        $dni = /[0-9]{8}[A-Za-z]/
+        $nie = /[XYZxyz][0-9]{7}[A-Za-z]/
+    condition:
+        any of them
+}
+
+rule NIF {
+    meta:
+        description = "Detect Spanish company tax ID (NIF)"
+        severity = "medium"
+        action = "obfuscate"
+        token = "[NIF_{n}]"
+        category = "pii"
+    strings:
+        $nif = /[A-HJ-NP-SUVWa-hj-np-suvw][0-9]{7}[0-9A-Ja-j]/
+    condition:
+        $nif
+}
+
+rule IBAN {
+    meta:
+        description = "Detect IBAN bank account numbers"
+        severity = "high"
+        action = "obfuscate"
+        token = "[IBAN_{n}]"
+        category = "financial"
+    strings:
+        $iban1 = /[A-Z]{2}[0-9]{2}[ ]?([0-9]{4}[ ]?){5,7}/
+        $iban2 = /[A-Z]{2}[0-9]{22,30}/
+    condition:
+        any of them
+}
+
+rule Credit_Card {
+    meta:
+        description = "Detect credit card numbers"
+        severity = "critical"
+        action = "obfuscate"
+        token = "[CARD_{n}]"
+        category = "financial"
+    strings:
+        $visa = /4[0-9]{12}([0-9]{3})?/
+        $mc = /5[1-5][0-9]{14}/
+        $amex = /3[47][0-9]{13}/
+        $formatted = /[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}/
+    condition:
+        any of them
+}
+
+rule API_Key {
+    meta:
+        description = "Detect API keys and tokens"
+        severity = "critical"
+        action = "obfuscate"
+        token = "[API_KEY_{n}]"
+        category = "secrets"
+    strings:
+        $sk = /sk[-_][a-zA-Z0-9]{20,}/
+        $pk = /pk[-_][a-zA-Z0-9]{20,}/
+        $api = /api[-_]?key[-_:][ ]?[a-zA-Z0-9]{16,}/i
+        $token = /token[-_:][ ]?[a-zA-Z0-9]{20,}/i
+    condition:
+        any of them
+}
+
+rule AWS_Key {
+    meta:
+        description = "Detect AWS access keys"
+        severity = "critical"
+        action = "obfuscate"
+        token = "[AWS_KEY_{n}]"
+        category = "secrets"
+    strings:
+        $access = /AKIA[A-Z0-9]{16}/
+    condition:
+        $access
+}
+
+rule IP_Address {
+    meta:
+        description = "Detect IPv4 addresses"
+        severity = "low"
+        action = "obfuscate"
+        token = "[IP_{n}]"
+        category = "network"
+    strings:
+        $ipv4 = /([0-9]{1,3}\.){3}[0-9]{1,3}/
+    condition:
+        $ipv4
+}
+
+rule SSN_US {
+    meta:
+        description = "Detect US Social Security Numbers"
+        severity = "critical"
+        action = "obfuscate"
+        token = "[SSN_{n}]"
+        category = "pii"
+    strings:
+        $ssn = /[0-9]{3}[ -]?[0-9]{2}[ -]?[0-9]{4}/
+    condition:
+        $ssn
+}
